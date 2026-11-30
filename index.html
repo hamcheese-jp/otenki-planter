@@ -5184,6 +5184,7 @@ function showStart() {
     </div>
     ${SERVER_BOOT.api && !isStandalone() ? `<button class="big" style="margin-top:14px; background:#5a9bd5;" onclick="installApp()">📲 ホーム画面に置く</button><div class="note" style="text-align:center;">アイコンから全画面で遊べます</div>`
       : (!SERVER_BOOT.api && SERVER_BOOT.web ? `<a href="${SERVER_BOOT.web}" target="_top" style="display:block; margin-top:14px; text-align:center; padding:12px; border-radius:12px; background:#5a9bd5; color:#fff; font-weight:900; text-decoration:none;">📲 アプリ版（ホーム画面に置ける）はこちら</a>` : '')}
+    ${SERVER_BOOT.api ? `<a href="guide.html" style="display:block; margin-top:14px; text-align:center; padding:10px; border-radius:12px; background:#fffaf0; color:#5a7a3a; font-weight:900; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.08);">📖 遊び方ガイド</a>` : ''}
     <div class="note" style="text-align:center; margin-top:16px;">${GAME_VERSION}</div>
     <div class="hc-banner"></div>`; // 広告の置き場所（アプリ版だけ ads-banner.js が入る。広告の番号が入るまでは空のまま）
 }
