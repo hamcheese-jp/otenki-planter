@@ -129,6 +129,10 @@
   #start-screen .hc-banner-on { margin-top: 32px !important; } /* 広告が入ったら、ボタンから離して置く（空のときは高さ0） */
   .logo { text-align: center; font-size: 27px; white-space: nowrap; font-weight: 900; color: #2f6b40; letter-spacing: 1px; text-shadow: 0 2px 0 #fff; }
   .logo small { display: block; font-size: 13px; color: var(--sub); letter-spacing: 0; margin-top: 4px; }
+  .golinks { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .golinks a, .golinks .soon { display: block; text-align: center; padding: 11px; border-radius: 12px; background: #5a9bd5; color: #fff; font-weight: 900; font-size: 14px; text-decoration: none; }
+  .golinks a:first-child { background: #6a5acd; }
+  .golinks .soon { background: #d9ccb4; color: #8a7a65; }
   #admin-fab { display: none; position: fixed; right: 10px; top: 140px; z-index: 15; width: 48px; height: 48px; border-radius: 50%; background: #7c3aed; font-size: 22px; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
   table.log { border-collapse: collapse; width: 100%; font-size: 11px; }
   table.log th, table.log td { border-bottom: 1px solid var(--line); padding: 3px 2px; text-align: right; white-space: nowrap; }
@@ -4882,7 +4886,7 @@ function drawScene(g, W, H, opt) {
 // ============================================================================
 // game.html：セーブ・時計・天気の読み込み・画面・手入れ・お店・図鑑・設定・起動
 // ============================================================================
-const GAME_VERSION = 'v0.14.0';
+const GAME_VERSION = 'v0.15.0';
 const SAVE_KEY = 'otenki_save';
 const ID_KEY = 'otenki_id';
 
@@ -4950,6 +4954,7 @@ function fixSave(s) {
   if (!s.deco) s.deco = defaultDeco();
   if (!s.decoOwned) s.decoOwned = { f_tile: true, c_green: true };
   s.inv.guards = s.inv.guards || {}; s.inv.nursery = s.inv.nursery || {};
+  s.link = s.link || { aqua: '' }; s.coinLog = s.coinLog || [];   // コイン連携
   return s;
 }
 
@@ -5106,6 +5111,8 @@ async function startPlaying(showRep) {
   if (sessionStorage.getItem('otenki_admin') === '1') document.getElementById('admin-fab').style.display = 'block';
   setInterval(() => { tick(); renderAll(); }, 30000);
   setInterval(loadWeather, 30 * 60 * 1000);
+  if (!startPlaying.coinTimer) { startPlaying.coinTimer = setInterval(claimCoins, 5 * 60 * 1000); }
+  claimCoins();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { saveCloudNow(); return; }
     const r = tick(); renderAll();
@@ -5185,6 +5192,7 @@ function showStart() {
     ${SERVER_BOOT.api && !isStandalone() ? `<button class="big" style="margin-top:14px; background:#5a9bd5;" onclick="installApp()">📲 ホーム画面に置く</button><div class="note" style="text-align:center;">アイコンから全画面で遊べます</div>`
       : (!SERVER_BOOT.api && SERVER_BOOT.web ? `<a href="${SERVER_BOOT.web}" target="_top" style="display:block; margin-top:14px; text-align:center; padding:12px; border-radius:12px; background:#5a9bd5; color:#fff; font-weight:900; text-decoration:none;">📲 アプリ版（ホーム画面に置ける）はこちら</a>` : '')}
     ${SERVER_BOOT.api ? `<a href="guide.html" style="display:block; margin-top:14px; text-align:center; padding:10px; border-radius:12px; background:#fffaf0; color:#5a7a3a; font-weight:900; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.08);">📖 遊び方ガイド</a>` : ''}
+    <div style="margin-top:14px;">${gameLinksHtml()}</div>
     <div class="note" style="text-align:center; margin-top:16px;">${GAME_VERSION}</div>
     <div class="hc-banner"></div>`; // 広告の置き場所（アプリ版だけ ads-banner.js が入る。広告の番号が入るまでは空のまま）
 }
@@ -5961,6 +5969,88 @@ function showReport(rep, title) {
 // ---------------------------------------------------------------------------
 // 設定
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 🎮 ほかのゲームへの移動（ゲームセンター・おてんきアクアリウム）
+//   AQUA_URL：おてんきアクアリウムを公開したら、その住所を入れる（空のあいだはボタンを「準備中」にする）
+// ---------------------------------------------------------------------------
+const AQUA_URL = 'https://script.google.com/macros/s/AKfycbzqRSVuSOfmG7pRr7d32B32IoOmPUswg0BoSBhQS1Je4frdCUVnz38AqhuDSusbqH7T/exec';   // アプリ版ができたら、その住所に変える
+const GAME_LINKS = [
+  { icon: '🕹️', name: 'ハムチーズのゲームセンター', url: 'https://hamcheese-jp.github.io/' },
+  { icon: '🐠', name: 'おてんきアクアリウム', url: AQUA_URL }
+];
+// 移る前にクラウドに保存する（GAS の画面の中でも動くように target="_top"）
+function gameLinksHtml() {
+  return '<div class="golinks">' + GAME_LINKS.map(l => l.url
+    ? `<a href="${l.url}" target="_top" onclick="if (S) saveCloudNow()">${l.icon} ${l.name}へ</a>`
+    : `<span class="soon">${l.icon} ${l.name}（準備中）</span>`).join('') + '</div>';
+}
+
+// ---------------------------------------------------------------------------
+// 🔗 おてんきアクアリウムとのコインのやりとり
+//   1. おてんきアクアリウムの引継ぎID を登録する
+//   2. 送る：こちらのクラウドのセーブからサーバーがコインを減らし、相手のサーバーに届ける（手元のデータを書きかえても増やせない）
+//   3. 受けとる：相手から届いたコインは、開いたとき・5分ごとに自動で受けとる
+// ---------------------------------------------------------------------------
+const PARTNER = { key: 'aqua', name: 'おてんきアクアリウム' };
+function coinLinkHtml() {
+  const pid = (S.link && S.link[PARTNER.key]) || '';
+  const log = (S.coinLog || []).slice(0, 5);
+  return `<div style="margin-top:14px; font-weight:900; font-size:14px;">🔗 ${PARTNER.name}とコインのやりとり</div>
+    <div class="note">${PARTNER.name}の引継ぎIDを登録すると、コインを送ったり受けとったりできます（1🪙＝1🪙）。${PARTNER.name}からこちらに送るときは、こちらの引継ぎID（上）を${PARTNER.name}に登録してください。</div>
+    <div class="row"><input id="cl-id" placeholder="${PARTNER.name}の引継ぎID" value="${esc(pid)}" style="text-transform:uppercase;"><button style="height:38px; padding:0 12px; flex-shrink:0;" onclick="saveLink()">登録</button></div>
+    ${pid ? `<div class="row"><input id="cl-amt" type="number" min="10" step="10" placeholder="送るコイン"><button style="height:38px; padding:0 12px; flex-shrink:0;" onclick="sendCoinsUI()">送る</button></div>` : ''}
+    <div id="cl-msg" class="note"></div>
+    ${log.length ? `<div class="note">${log.map(l => `${fmtJst(l.at, true)} ${l.dir === 'out' ? '→ 送った' : '← 受けとった'} 🪙${l.amount.toLocaleString()}`).join('<br>')}</div>` : ''}`;
+}
+function saveLink() {
+  const id = (document.getElementById('cl-id').value || '').trim().toUpperCase();
+  if (id && !/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)) { document.getElementById('cl-msg').textContent = 'IDの形がちがいます'; return; }
+  S.link = S.link || {};
+  S.link[PARTNER.key] = id;
+  save(); openSettings();
+  toast(id ? '🔗 登録しました' : '登録を消しました');
+}
+let coinSending = false;
+async function sendCoinsUI() {
+  if (coinSending) return;
+  const amt = Math.floor(Number(document.getElementById('cl-amt').value) || 0);
+  const msg = document.getElementById('cl-msg');
+  const pid = S.link && S.link[PARTNER.key];
+  if (typeof TEST !== 'undefined' && TEST.on) { msg.textContent = 'テスト中は送れません'; return; }
+  if (amt < 10) { msg.textContent = '10コイン以上で送れます'; return; }
+  if (amt > S.coins) { msg.textContent = 'コインが足りません'; return; }
+  coinSending = true;
+  msg.textContent = '送っています…';
+  try {
+    // まず今のデータをクラウドに保存してから、サーバーに減らしてもらう
+    S.savedAt = gameNow(); saveLocalOnly();
+    await srv('cloudSave', myId(), JSON.stringify(S));
+    const r = await srv('sendCoins', myId(), PARTNER.key, pid, amt);
+    if (!r || !r.ok) { msg.textContent = (r && r.error) || '送れませんでした'; coinSending = false; return; }
+    S.coins = r.coins;
+    S.coinLog = S.coinLog || [];
+    S.coinLog.unshift({ at: gameNow(), dir: 'out', amount: amt, to: PARTNER.key });
+    if (S.coinLog.length > 30) S.coinLog.length = 30;
+    save(); renderAll(); openSettings();
+    toast(`🔗 ${PARTNER.name}に 🪙${amt.toLocaleString()} 送りました`);
+  } catch (e) { msg.textContent = 'つながりませんでした：' + (e.message || e); }
+  coinSending = false;
+}
+async function claimCoins() {
+  if (!S || !cloudReady || (typeof TEST !== 'undefined' && TEST.on)) return;
+  try {
+    const list = await srv('claimCoins', myId());
+    if (!list || !list.length) return;
+    let sum = 0;
+    S.coinLog = S.coinLog || [];
+    for (const c of list) { sum += c.amount; S.coinLog.unshift({ at: gameNow(), dir: 'in', amount: c.amount, from: c.from }); }
+    S.coins += sum;
+    if (S.coinLog.length > 30) S.coinLog.length = 30;
+    save(); renderAll();
+    toast(`🔗 ${PARTNER.name}から 🪙${sum.toLocaleString()} 届きました！`);
+  } catch (e) {}
+}
+
 function openSettings() {
   const id = myId();
   const url = SERVER_BOOT.url ? SERVER_BOOT.url + '?id=' + id : '';
@@ -5975,6 +6065,10 @@ function openSettings() {
     <div class="row"><label>引継ぎID</label><input id="set-id" readonly value="${id.slice(0, 4)}-****-****"><button style="height:38px; padding:0 10px; background:#8a7a65; flex-shrink:0;" onclick="document.getElementById('set-id').value='${id}'">👁️</button></div>
     <div class="btns"><button class="gray" onclick="copyText('${id}')">📋 IDをコピー</button>${url ? `<button class="gray" onclick="copyText('${url}')">🔗 専用URLをコピー</button>` : ''}</div>
     <div class="note">専用URLをブックマークしておくと、ブラウザのデータが消えても続きから遊べます。</div>
+    ${coinLinkHtml()}
+    <div style="margin-top:14px; font-weight:900; font-size:14px;">🎮 ほかのゲームへ</div>
+    <div class="note">移る前に、今のデータをクラウドに保存します。</div>
+    ${gameLinksHtml()}
     ${appSection()}
     <div style="margin-top:14px;" class="btns"><button onclick="openAdminLogin()">🛠️ 管理者</button></div>
     <div class="note" style="margin-top:8px;">${GAME_VERSION}</div>
