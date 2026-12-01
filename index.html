@@ -4886,7 +4886,7 @@ function drawScene(g, W, H, opt) {
 // ============================================================================
 // game.html：セーブ・時計・天気の読み込み・画面・手入れ・お店・図鑑・設定・起動
 // ============================================================================
-const GAME_VERSION = 'v0.15.0';
+const GAME_VERSION = 'v0.15.1';
 const SAVE_KEY = 'otenki_save';
 const ID_KEY = 'otenki_id';
 
@@ -6190,7 +6190,7 @@ function shareUrl() { return SERVER_BOOT.web || SERVER_BOOT.url || ''; } // ア�
 // 投稿ボーナス：1日1回（日本時間の日付で）コインがもらえる
 //   本当に投稿したかはゲームからはわからないので、X・Threads・LINE のボタンでSNSの画面に移り、
 //   SHARE_AWAY_MS 以上たってからゲームにもどってきたときだけ渡す（押してすぐもどったときはもらえない）。
-const SHARE_BONUS = 50;
+const SHARE_BONUS = 200;
 const SHARE_AWAY_MS = 10000;
 let shareAway = null; // { hiddenAt }：SNSの画面に移ったとき
 function shareDay() { return Math.floor((nowH() + 9) / 24); }
