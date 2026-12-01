@@ -325,7 +325,13 @@ const PLANTS = {
   pine:       { name: '松の盆栽', emoji: '🌲', seed: null, nursery: { name: '苗木', price: 3000, g: 0.5 },        sell: 7000,  realDays: 365, tMin: -3, tOpt: 18, tMax: 35, frost: -20, wLo: 25, wHi: 75, thirst: 0.7, harvests: 1, prune: '芽つみ', unlock: 4,
                 desc: 'じっくり育てる上級者向け。形を整えるほど高く売れる。', season: '一年中', perk: '💧 水やりが少なくてすむ・一年中' },
   gekka:      { name: '月下美人', emoji: '🌙', seed: null, nursery: { name: '挿し木の苗', price: 5000, g: 0.6 },  sell: 14000, realDays: 400, tMin: 12, tOpt: 26, tMax: 36, frost: 5,   wLo: 15, wHi: 60, thirst: 0.5, harvests: 1, unlock: 6, nightBloom: true,
-                desc: '夜にだけ咲く幻の花。咲いている夜に売ると高い。水は少なめに。寒さにとても弱い。', season: '6〜10月の夜に咲く', perk: '🌙 満開の夜に売ると1.5倍' }
+                desc: '夜にだけ咲く幻の花。咲いている夜に売ると高い。水は少なめに。寒さにとても弱い。', season: '6〜10月の夜に咲く', perk: '🌙 満開の夜に売ると1.5倍' },
+  momiji:     { name: 'もみじの盆栽', emoji: '🍁', seed: null, nursery: { name: '苗木', price: 12000, g: 0.5 },     sell: 30000, realDays: 365, tMin: -8, tOpt: 18, tMax: 33, frost: -20, wLo: 35, wHi: 80, thirst: 1.0, harvests: 1, prune: '芽つみ', unlock: 7, autumnBonus: true,
+                desc: '春は若葉、夏は青もみじ、秋は真っ赤に紅葉して、冬は葉が落ちる。形を整えるほど高く売れる。', season: '一年中（10〜11月に紅葉）', perk: '🍁 紅葉の季節（10〜11月）に売ると1.5倍' },
+  sakura:     { name: '桜の盆栽（旭山桜）', emoji: '🌸', seed: null, nursery: { name: '苗木', price: 15000, g: 0.5 }, sell: 36000, realDays: 330, tMin: -10, tOpt: 17, tMax: 33, frost: -18, wLo: 35, wHi: 80, thirst: 1.0, harvests: 1, prune: '剪定', unlock: 8, chill: 800, springBloom: true,
+                desc: '小さな木に八重の桜が咲く。冬の寒さにしっかり当てないと、花が咲かない。', season: '3〜4月に咲く', perk: '🌸 3〜4月に満開で売ると1.5倍' },
+  kochou:     { name: '胡蝶蘭', emoji: '🦋', seed: null, nursery: { name: '株', price: 25000, g: 0.6 },          sell: 60000, realDays: 300, tMin: 16, tOpt: 25, tMax: 32, frost: 10, wLo: 20, wHi: 55, thirst: 0.5, harvests: 1, unlock: 10,
+                desc: 'チョウが舞うような花が並んで咲く、お祝いの花。寒さにとても弱く（16℃より寒いと弱る）、水やりは少なめ。暖かい季節・暖かい地域で。', season: '暖かいところで1年中', perk: '🦋 いちばん高く売れる花' }
 };
 for (const k in PLANTS) PLANTS[k].days = PLANTS[k].realDays / GAME_SPEED;
 // 植え方（種・苗・球根）。お店と植える画面で使う
@@ -337,7 +343,7 @@ function plantStarts(k) {
 }
 // 植えてから育ちきるまでのめやすの日数
 function daysFrom(k, g0) { return Math.round(PLANTS[k].days * (1 - (g0 || 0)) * 1.15); }
-const PLANT_ORDER = ['kaiware', 'toumyou', 'radish', 'basil', 'asagao', 'marigold', 'pansy', 'sunflower', 'tulip', 'cosmos', 'tomato', 'strawberry', 'lavender', 'rose', 'pine', 'gekka'];
+const PLANT_ORDER = ['kaiware', 'toumyou', 'radish', 'basil', 'asagao', 'marigold', 'pansy', 'sunflower', 'tulip', 'cosmos', 'tomato', 'strawberry', 'lavender', 'rose', 'pine', 'gekka', 'momiji', 'sakura', 'kochou'];
 
 // プランターの置き場所（2つ目からはお店で買う。それぞれ別の地域の天気で育てられる）
 const SLOT_MAX = 4;
@@ -372,9 +378,10 @@ const SOILS = {
   culture: { name: '培養土',         price: 120,  dry: 0.85, rot: 1.0, grow: 1.1,  weed: 0.8, nut: 60, value: 1.05, color: '#4a3424', desc: '水もちがよく、栄養も多め。' },
   akadama: { name: '赤玉ブレンド',   price: 200,  dry: 1.15, rot: 0.4, grow: 1.05, weed: 0.7, nut: 45, value: 1.05, color: '#8a5a3a', desc: '水はけがよく根ぐされしにくい。乾きやすい。' },
   leaf:    { name: '腐葉土たっぷり', price: 450,  dry: 0.9,  rot: 1.0, grow: 1.2,  weed: 1.3, nut: 80, value: 1.15, color: '#3b2a1c', desc: 'よく育つが、雑草もよく生える。' },
-  pro:     { name: 'プロの特選土',   price: 1500, dry: 0.9,  rot: 0.6, grow: 1.3,  weed: 0.5, nut: 75, value: 1.3,  color: '#2f2218', desc: 'いいことずくめの高級な土。' }
+  pro:     { name: 'プロの特選土',   price: 1500, dry: 0.9,  rot: 0.6, grow: 1.3,  weed: 0.5, nut: 75, value: 1.3,  color: '#2f2218', desc: 'いいことずくめの高級な土。' },
+  gold:    { name: '黄金の土',       price: 5000, dry: 0.85, rot: 0.45, grow: 1.42, weed: 0.4, nut: 90, value: 1.45, color: '#251a10', desc: '盆栽の名人が使う最高級の土。根がよく張り、いちばん高く売れる。' }
 };
-const SOIL_ORDER = ['basic', 'culture', 'akadama', 'leaf', 'pro'];
+const SOIL_ORDER = ['basic', 'culture', 'akadama', 'leaf', 'pro', 'gold'];
 
 // プランター（一度買えばずっと使える。植わっていないときに入れ替える）
 //   reservoir：自動で水をあげる水の量
@@ -383,9 +390,10 @@ const PLANTERS = {
   clay:    { name: '素焼きの鉢',      price: 300,  dry: 1.2,  rot: 0.5, grow: 1.05, value: 1.05, desc: '空気が通って根が元気。乾きやすい。' },
   wood:    { name: '木のプランター',  price: 800,  dry: 0.95, rot: 1.0, grow: 1.15, value: 1.15, desc: '大きくて根がよく張る。' },
   auto:    { name: '自動給水鉢',      price: 1500, dry: 1.0,  rot: 1.0, grow: 1.0,  value: 1.0,  reservoir: 120, desc: '水そうの水で、乾いたら自動で水やり。水やりで水そうも満タン。' },
-  pottery: { name: '陶器の大鉢',      price: 3000, dry: 0.9,  rot: 0.8, grow: 1.25, value: 1.3,  desc: '高級な鉢。よく育ち、高く売れる。' }
+  pottery: { name: '陶器の大鉢',      price: 3000, dry: 0.9,  rot: 0.8, grow: 1.25, value: 1.3,  desc: '高級な鉢。よく育ち、高く売れる。' },
+  arita:   { name: '有田焼の鉢',      price: 12000, dry: 0.9, rot: 0.7, grow: 1.3,  value: 1.55, desc: '白い磁器に藍色の絵、金のふち。いちばん高く売れる鉢。' }
 };
-const PLANTER_ORDER = ['plastic', 'clay', 'wood', 'auto', 'pottery'];
+const PLANTER_ORDER = ['plastic', 'clay', 'wood', 'auto', 'pottery', 'arita'];
 
 // 肥料（1回で1つ使う）
 //   nut：すぐ増える栄養 / slow：1時間ごとに増える栄養 / hours：効く時間 / boost：育つ速さ / qual：品質 / hp：元気
@@ -875,7 +883,9 @@ function potValue(pot, H) {
   const rareMul = pot.rare ? RARES[pot.rare].mul : 1;
   const env = SOILS[pot.soil].value * PLANTERS[pot.planter].value;
   const ripe = 1 - pot.ripeLoss;
-  const bloom = d.nightBloom && isNightH(H) ? 1.5 : 1;
+  const mon = new Date((H + 9) * HOUR_MS).getUTCMonth() + 1;
+  // 夜に咲く月下美人・紅葉のもみじ（10〜11月）・満開の桜（3〜4月）は、その時に売ると1.5倍
+  const bloom = (d.nightBloom && isNightH(H)) || (d.autumnBonus && (mon === 10 || mon === 11)) || (d.springBloom && pot.g >= 1 && (mon === 3 || mon === 4)) ? 1.5 : 1;
   const score = qMul * pruneMul;
   const rank = score >= 1.25 ? 'S' : score >= 1.05 ? 'A' : score >= 0.85 ? 'B' : 'C';
   const pollen = pollinationMul(pot);
@@ -2251,13 +2261,13 @@ function planterGeom(W, H) {
 // 鉢の外側の形。上のふちは「手前半分の楕円」に沿わせる（まっすぐ切ると、土の手前半分がかくれてしまう）
 function planterBody(g, P, type) {
   const { cx, top, pw, ph, rimRy } = P;
-  const bw = { clay: 0.74, plastic: 0.82, auto: 0.88, wood: 1, pottery: 0.62 }[type] || 0.8;
+  const bw = { clay: 0.74, plastic: 0.82, auto: 0.88, wood: 1, pottery: 0.62, arita: 0.6 }[type] || 0.8;
   g.beginPath();
   // 底は「上から見た楕円」の手前半分（口と同じ見え方）。床に置かれて見えるように、底の楕円にそって閉じる
   const { yb, rx, ry } = planterBase(P, type);
   if (type === 'wood') {
     g.moveTo(cx - pw / 2, top); g.lineTo(cx - rx, yb); g.lineTo(cx - rx, yb + ry * 0.15); g.lineTo(cx + rx, yb + ry * 0.15); g.lineTo(cx + rx, yb); g.lineTo(cx + pw / 2, top);
-  } else if (type === 'pottery') {
+  } else if (type === 'pottery' || type === 'arita') {
     g.moveTo(cx - pw / 2, top);
     g.bezierCurveTo(cx - pw * 0.6, top + ph * 0.5, cx - rx * 1.3, yb, cx - rx, yb);
     g.ellipse(cx, yb, rx, ry, 0, Math.PI, 0, true);
@@ -2273,7 +2283,7 @@ function planterBody(g, P, type) {
 }
 // 鉢の底の楕円（中心の高さ yb・横 rx・たて ry）。床にふれているところ
 function planterBase(P, type) {
-  const bw = { clay: 0.74, plastic: 0.82, auto: 0.88, wood: 1, pottery: 0.62 }[type] || 0.8;
+  const bw = { clay: 0.74, plastic: 0.82, auto: 0.88, wood: 1, pottery: 0.62, arita: 0.6 }[type] || 0.8;
   const rx = P.pw * bw / 2;
   return { yb: P.top + P.ph, rx, ry: P.rimRy * bw };
 }
@@ -2386,7 +2396,7 @@ function drawDecoItems(g, W, H, t, part) {
 function drawPlanterBack(g, W, H, type) {
   const P = planterGeom(W, H);
   const pc = potColor(type);
-  const inner = pc ? mixColor(pc, '#000000', 0.45) : { clay: '#6a3a24', wood: '#4a3020', pottery: '#0e2238', auto: '#bfc4c8' }[type] || '#24502f';
+  const inner = pc ? mixColor(pc, '#000000', 0.45) : { clay: '#6a3a24', wood: '#4a3020', pottery: '#0e2238', auto: '#bfc4c8', arita: '#9aa4ae' }[type] || '#24502f';
   g.fillStyle = inner;
   g.beginPath(); g.ellipse(P.cx, P.top, P.pw / 2 - 2, P.rimRy, 0, Math.PI, 0); g.lineTo(P.cx + P.pw / 2 - 2, P.top + 6); g.lineTo(P.cx - P.pw / 2 + 2, P.top + 6); g.fill();
 }
@@ -2394,9 +2404,9 @@ function drawPlanterBack(g, W, H, type) {
 function drawPlanterFront(g, W, H, type, res) {
   const P = planterGeom(W, H);
   const { cx, top, pw, ph, rimRy } = P;
-  const base = potColor(type) || { clay: '#c0663a', wood: '#94643a', pottery: '#21507f', auto: '#eef0f2' }[type] || '#3f8a55';
+  const base = potColor(type) || { clay: '#c0663a', wood: '#94643a', pottery: '#21507f', auto: '#eef0f2', arita: '#f1efe8' }[type] || '#3f8a55';
   planterBody(g, P, type);
-  g.fillStyle = cylGrad(g, P, base, type === 'pottery' ? 0.55 : 0.32, 0.45);
+  g.fillStyle = cylGrad(g, P, base, type === 'pottery' || type === 'arita' ? 0.55 : 0.32, type === 'arita' ? 0.3 : 0.45);
   g.fill();
   // 本物の写真の質感（木の板・釉薬・素焼きのざらざら）
   if (type === 'wood') photoFill(g, 'wood', 0.42, 0.8, 'multiply', cx, top);
@@ -2433,6 +2443,29 @@ function drawPlanterFront(g, W, H, type, res) {
     g.beginPath(); for (let x = cx - pw / 2; x <= cx + pw / 2; x += 8) g.lineTo(x, top + ph * 0.25 + Math.sin(x * 0.18) * 4 + (x % 24 === 0 ? 6 : 0)); g.lineTo(cx + pw / 2, top); g.lineTo(cx - pw / 2, top); g.fill();
     g.fillStyle = `rgba(255,255,255,${0.15 + LIGHT.k * 0.35})`;
     g.beginPath(); g.ellipse(cx + LIGHT.dx * pw * 0.25 - pw * 0.05, top + ph * 0.45, pw * 0.025, ph * 0.3, 0, 0, 7); g.fill();
+    g.restore();
+  } else if (type === 'arita') {
+    texture(g, 0.06, 'overlay');
+    g.save(); planterBody(g, P, type); g.clip();
+    // 藍色の唐草（つる草）と波の模様
+    const r = rng32(17);
+    g.strokeStyle = 'rgba(30,60,140,0.78)'; g.lineWidth = 1.6; g.lineCap = 'round';
+    const yw = top + ph * 0.72;
+    g.beginPath(); for (let x = cx - pw / 2; x <= cx + pw / 2; x += 3) g.lineTo(x, yw + Math.sin(x * 0.16) * 3); g.stroke();
+    g.beginPath(); for (let x = cx - pw / 2; x <= cx + pw / 2; x += 3) g.lineTo(x, yw + 6 + Math.sin(x * 0.16 + 1.6) * 3); g.stroke();
+    for (let i = 0; i < 7; i++) {
+      const x0 = cx - pw * 0.42 + i * pw * 0.14, y0 = top + ph * (0.32 + r() * 0.12);
+      g.strokeStyle = 'rgba(28,56,135,0.85)'; g.lineWidth = 1.4;
+      g.beginPath(); g.arc(x0, y0, 5 + r() * 3, Math.PI * 0.2, Math.PI * 1.7); g.stroke();
+      g.beginPath(); g.moveTo(x0 + 6, y0); g.quadraticCurveTo(x0 + 12, y0 - 7, x0 + 18, y0 - 2); g.stroke();
+      g.fillStyle = 'rgba(40,80,170,0.55)'; g.beginPath(); g.ellipse(x0 + 12, y0 - 5, 3, 1.6, -0.5, 0, 7); g.fill();
+    }
+    // 金のふち（上と下）
+    const gold = g.createLinearGradient(cx - pw / 2, 0, cx + pw / 2, 0);
+    gold.addColorStop(0, '#8a6a20'); gold.addColorStop(0.45, '#f0d070'); gold.addColorStop(0.55, '#fff0b0'); gold.addColorStop(1, '#8a6a20');
+    g.fillStyle = gold; g.fillRect(cx - pw / 2, top, pw, ph * 0.12); g.fillRect(cx - pw / 2, top + ph * 0.9, pw, ph * 0.1);
+    g.fillStyle = `rgba(255,255,255,${0.2 + LIGHT.k * 0.4})`;
+    g.beginPath(); g.ellipse(cx + LIGHT.dx * pw * 0.25 - pw * 0.05, top + ph * 0.45, pw * 0.022, ph * 0.3, 0, 0, 7); g.fill();
     g.restore();
   } else if (type === 'auto') {
     texture(g, 0.08, 'overlay');
@@ -3584,6 +3617,150 @@ const PLANT_DRAW = {
         g.restore();
       }
     }
+  },
+  // もみじの盆栽：灰色がかった幹、手のひらの形の葉。春は若葉・夏は青もみじ・秋は紅葉・冬は葉が落ちる
+  momiji(g, P) {
+    const hgt = (50 + 140 * P.g) * P.s * P.tr.height;
+    const lean = P.tr.lean * 1.6 + (P.h(0, 1) - 0.4) * 0.6;
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const k = i / 12; pts.push([P.x + Math.sin(k * (2.4 + P.h(0, 2) * 2) + P.tr.branch * 3) * 14 * P.s * k + lean * k * 26 * P.s, P.y - k * hgt]); }
+    const trunkC = P.dead ? { h: 25, s: 12, l: 30 } : { h: 28, s: 14, l: 36 };
+    stemR(g, pts, 14 * P.s * (0.5 + P.g * 0.5), 4 * P.s, trunkC, { texture: 0.4, photo: 'bark', photoScale: 0.2 });
+    const mon = sceneMonth();
+    const bare = !P.dead && (mon === 12 || mon <= 2);
+    const autumn = mon === 10 || mon === 11, spring = mon >= 3 && mon <= 5;
+    const LC = P.dead ? { h: 30, s: 30, l: 30 } : autumn ? { h: mon === 10 ? 18 : 4, s: 80, l: 42 } : spring ? { h: 82, s: 55, l: 44 } : { h: 105, s: 45, l: 30 };
+    const nb = 3 + Math.floor(P.g * 3 + P.h(0, 3) * 2);
+    const tips = [];
+    for (let b = 0; b < nb; b++) {
+      const p = pts[3 + Math.round((b + P.h(b, 4) * 0.6) * 8 / nb)], side = (b % 2 ? 1 : -1) * (P.h(b, 5) < 0.85 ? 1 : -1);
+      const len = (26 + 40 * P.g) * P.s * (1 - b * 0.08) * (0.7 + P.h(b, 6) * 0.45);
+      const ex = p[0] + side * len, ey = p[1] - (6 + P.h(b, 7) * 22) * P.s;
+      stemR(g, [p, [p[0] + side * len * 0.55, p[1] - 4 * P.s], [ex, ey]], 4.5 * P.s, 1.4 * P.s, trunkC, { texture: 0.3 });
+      for (let k = 0; k < 3; k++) {
+        const q = [lerp(p[0], ex, 0.45 + k * 0.2), lerp(p[1], ey, 0.45 + k * 0.2)];
+        const tx = q[0] + side * (6 + P.h(b * 9 + k, 8) * 10) * P.s, ty = q[1] - (8 + P.h(b * 9 + k, 9) * 12) * P.s;
+        g.strokeStyle = hsl(trunkC.h, trunkC.s, trunkC.l - 6); g.lineWidth = Math.max(0.6, 1 * P.s); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(tx, ty); g.stroke();
+        tips.push([tx, ty, b * 9 + k]);
+      }
+      tips.push([ex, ey, b * 9 + 8]);
+    }
+    tips.push([pts[12][0], pts[12][1], 99]);
+    if (bare) return;
+    // 葉：手のひらの形（5〜7つに切れこむ）。枝先にかたまってつく
+    const leaf = (x, y, ang, sz, c, id) => {
+      const n = P.h(id, 30) < 0.4 ? 7 : 5;
+      for (let j = 0; j < n; j++) {
+        const kj = j / (n - 1) - 0.5;
+        const l = sz * (1 - Math.abs(kj) * 0.75);
+        leafR(g, x, y, ang + kj * 2.5, l, l * 0.26, c, { shape: 'lance', serrate: 0.18, veins: false, photo: false });
+      }
+    };
+    for (const [tx, ty, id] of tips) {
+      const cnt = 2 + Math.floor(P.g * 2.5);
+      for (let i = 0; i < cnt; i++) {
+        const hid = id * 40 + i;
+        const lx = tx + (P.h(hid, 10) - 0.5) * 34 * P.s, ly = ty + (P.h(hid, 11) - 0.65) * 18 * P.s;
+        const sz = (10 + 6 * P.g) * P.s * (0.8 + P.h(hid, 12) * 0.4);
+        const base = autumn ? { h: LC.h + (P.h(hid, 13) - 0.5) * 34, s: LC.s, l: LC.l + (P.h(hid, 14) - 0.5) * 12 } : LC;
+        leaf(lx, ly, (P.h(hid, 16) - 0.5) * 1.2 + P.droop * 0.6, sz, leafC(P, base, P.h(hid, 15)), hid);
+      }
+    }
+  },
+  // 桜の盆栽（旭山桜）：横すじのある赤茶色の幹。寒さにあたったあと、八重のピンクの花がかたまって咲く
+  sakura(g, P) {
+    const hgt = (50 + 150 * P.g) * P.s * P.tr.height;
+    const lean = P.tr.lean * 1.4 + (P.h(0, 1) - 0.5) * 0.5;
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const k = i / 12; pts.push([P.x + Math.sin(k * (2 + P.h(0, 2) * 1.6) + P.tr.branch * 2) * 12 * P.s * k + lean * k * 24 * P.s, P.y - k * hgt]); }
+    const trunkC = P.dead ? { h: 25, s: 12, l: 28 } : { h: 12, s: 24, l: 27 };
+    stemR(g, pts, 15 * P.s * (0.5 + P.g * 0.5), 4.5 * P.s, trunkC, { texture: 0.45, photo: 'bark', photoScale: 0.2 });
+    g.strokeStyle = 'rgba(205,175,150,0.4)'; g.lineWidth = 0.8;   // 桜の樹皮の横すじ（皮目）
+    for (let i = 0; i < 22; i++) { const p = ptAt(pts, P.h(i, 3) * 0.8), w = 10 * P.s * (1 - P.h(i, 4) * 0.4); g.beginPath(); g.moveTo(p[0] - w / 2, p[1]); g.lineTo(p[0] + w / 2, p[1] + 0.5); g.stroke(); }
+    const mon = sceneMonth();
+    const bare = !P.dead && (mon === 12 || mon <= 2) && P.g < 0.97;
+    const bloom = !P.dead && P.g >= 0.97 && !waitingChill(P.pot);
+    const budding = !P.dead && !bloom && P.g >= 0.85;
+    const nb = 3 + Math.floor(P.g * 3 + P.h(0, 5) * 2);
+    const tips = [];
+    for (let b = 0; b < nb; b++) {
+      const p = pts[3 + Math.round((b + P.h(b, 6) * 0.6) * 8 / nb)], side = (b % 2 ? 1 : -1);
+      const len = (28 + 38 * P.g) * P.s * (1 - b * 0.08) * (0.7 + P.h(b, 7) * 0.45);
+      const ex = p[0] + side * len, ey = p[1] - (10 + P.h(b, 8) * 24) * P.s;
+      stemR(g, [p, [p[0] + side * len * 0.5, p[1] - 6 * P.s], [ex, ey]], 4.5 * P.s, 1.5 * P.s, trunkC, { texture: 0.3 });
+      for (let k = 0; k < 2; k++) {
+        const q = [lerp(p[0], ex, 0.5 + k * 0.25), lerp(p[1], ey, 0.5 + k * 0.25)];
+        const tx = q[0] + side * (5 + P.h(b * 9 + k, 9) * 10) * P.s, ty = q[1] - (9 + P.h(b * 9 + k, 10) * 12) * P.s;
+        g.strokeStyle = hsl(trunkC.h, trunkC.s, trunkC.l - 4); g.lineWidth = Math.max(0.6, 1.1 * P.s);
+        g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(tx, ty); g.stroke();
+        tips.push([tx, ty, b * 9 + k]);
+      }
+      tips.push([ex, ey, b * 9 + 8]);
+    }
+    tips.push([pts[12][0], pts[12][1], 99]);
+    if (bare) return;
+    const LC = { h: 95, s: 45, l: 34 };
+    const flower = (x, y, r, id) => {
+      const pc = P.pot.rare === 'color' ? [hsl(275, 45, 78), hsl(280, 40, 92)] : P.pot.rare === 'gold' ? [hsl(48, 80, 70), hsl(50, 90, 90)] : [hsl(342, 70, 80), hsl(345, 65, 94)];
+      for (let l = 0; l < 2; l++) for (let i = 0; i < 5; i++) {
+        const a = i / 5 * 6.283 + l * 0.63 + P.h(id, 40) * 6;
+        petalR(g, x, y, a, r * (1 - l * 0.28), r * 0.56, pc[0], pc[1], { notch: true, veins: false, photo: false });
+      }
+      g.fillStyle = hsl(335, 60, 58); g.beginPath(); g.arc(x, y, r * 0.16, 0, 7); g.fill();
+      g.fillStyle = hsl(50, 80, 62); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2, Math.max(0.5, r * 0.04), 0, 7); g.fill(); }
+    };
+    for (const [tx, ty, id] of tips) {
+      const cnt = bloom ? 4 + Math.floor(P.h(id, 20) * 3) : 3 + Math.floor(P.g * 3);
+      for (let i = 0; i < cnt; i++) {
+        const hid = id * 40 + i;
+        const lx = tx + (P.h(hid, 21) - 0.5) * 26 * P.s, ly = ty + (P.h(hid, 22) - 0.6) * 14 * P.s;
+        if (bloom) flower(lx, ly, (7 + P.h(hid, 23) * 3) * P.s * (P.pot.rare === 'giant' ? 1.3 : 1), hid);
+        else if (budding) { if (i % 2 === 0) sphereR(g, lx, ly, 2.4 * P.s, { h: 345, s: 45, l: 74 }, { sy: 1.35, photo: false }); }
+        else leafR(g, lx, ly, (P.h(hid, 24) - 0.5) * 2.4 + P.droop * 0.6, (10 + 4 * P.g) * P.s, 4.5 * P.s, leafC(P, LC, P.h(hid, 25)), { serrate: 0.14, veinN: 4, gloss: 0.4 });
+      }
+    }
+  },
+  // 胡蝶蘭：根もとの厚い葉と銀色の根。花茎が弓なりにのびて、チョウのような花が並ぶ
+  kochou(g, P) {
+    const LC = { h: 110, s: 40, l: 26 };
+    const nl = 3 + Math.floor(P.g * 3);
+    for (let i = 0; i < nl; i++) {
+      const side = i % 2 ? 1 : -1;
+      const a = side * (1.3 + P.h(i, 1) * 0.25) + P.droop * side * 0.25;
+      const len = (36 + 30 * P.g) * P.s * (0.8 + P.h(i, 2) * 0.3) * (1 - i * 0.06);
+      leafR(g, P.x + side * 3 * P.s, P.y - i * 3 * P.s, a, len, len * 0.3, leafC(P, LC, P.h(i, 3)), { shape: 'obovate', gloss: 1.2, veinN: 0, photo: false, depth: i < 2 ? 0.4 : 0 });
+    }
+    g.strokeStyle = P.dead ? 'rgba(120,110,90,0.8)' : 'rgba(198,210,196,0.85)'; g.lineWidth = 2.2 * P.s; g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const s2 = P.h(k, 4) < 0.5 ? 1 : -1; g.beginPath(); g.moveTo(P.x + s2 * 4 * P.s, P.y - 4 * P.s); g.quadraticCurveTo(P.x + s2 * (16 + k * 6) * P.s, P.y - (12 + k * 4) * P.s, P.x + s2 * (24 + k * 8) * P.s, P.y + 2 * P.s); g.stroke(); }
+    if (P.g < 0.65) return;
+    const ns = P.g > 0.9 && P.h(0, 5) < 0.5 ? 2 : 1;
+    for (let s = 0; s < ns; s++) {
+      const side = s ? -1 : 1;
+      const sh = (60 + 85 * clamp((P.g - 0.65) / 0.35, 0, 1)) * P.s * P.tr.height;
+      const pts = [];
+      for (let i = 0; i <= 16; i++) { const k = i / 16; pts.push([P.x + side * (4 + Math.pow(k, 1.3) * 140) * P.s, P.y - 10 * P.s - Math.sin(Math.min(1, k * 1.8) * Math.PI / 2) * sh + Math.pow(Math.max(0, k - 0.5), 1.3) * 60 * P.s]); }
+      stemR(g, pts, 3 * P.s, 2 * P.s, P.dead ? { h: 30, s: 20, l: 30 } : { h: 95, s: 30, l: 28 });
+      const nf = Math.round(3 + 4 * clamp((P.g - 0.75) / 0.25, 0, 1));
+      const openK = P.g >= 1 ? 1 : clamp((P.g - 0.8) / 0.2, 0, 1);
+      const white = P.h(0, 6) < 0.6;
+      for (let i = 0; i < nf; i++) {
+        const k = 0.4 + i / Math.max(1, nf - 1) * 0.58;
+        const p = ptAt(pts, k);
+        const open = i < Math.ceil(nf * openK);
+        const R = (13 + 3 * P.h(s * 20 + i, 7)) * P.s * (1 - i * 0.04) * (P.pot.rare === 'giant' ? 1.3 : 1);
+        if (!open) { sphereR(g, p[0], p[1] + 5 * P.s, 4.5 * P.s * (0.6 + k * 0.4), { h: 90, s: 28, l: 64 }, { sy: 1.2 }); continue; }
+        const col = P.dead ? ['#8a6a50', '#a88a68'] : P.pot.rare === 'color' ? [hsl(275, 50, 70), hsl(280, 45, 88)] : P.pot.rare === 'gold' ? [hsl(48, 80, 62), hsl(50, 90, 86)] : white ? ['#ece8ea', '#ffffff'] : [hsl(328, 55, 70), hsl(335, 50, 90)];
+        const x = p[0], y = p[1] + R * 0.45;
+        petalR(g, x, y, 0, R * 0.95, R * 0.4, col[0], col[1], { veins: false });          // 上のがく
+        petalR(g, x, y, 2.45, R * 0.88, R * 0.38, col[0], col[1], { veins: false });      // 左下のがく
+        petalR(g, x, y, -2.45, R * 0.88, R * 0.38, col[0], col[1], { veins: false });     // 右下のがく
+        petalR(g, x, y, 1.3, R * 1.0, R * 0.78, col[0], col[1], { veinCol: 'rgba(200,120,160,0.18)' });   // 左の花びら
+        petalR(g, x, y, -1.3, R * 1.0, R * 0.78, col[0], col[1], { veinCol: 'rgba(200,120,160,0.18)' });  // 右の花びら
+        petalR(g, x, y + R * 0.05, Math.PI, R * 0.42, R * 0.22, P.dead ? '#6a4a30' : hsl(350, 70, 48), P.dead ? '#8a6a40' : hsl(42, 85, 60), { veins: false, photo: false });   // くちびる
+        g.fillStyle = P.dead ? '#8a7050' : hsl(50, 85, 55); g.beginPath(); g.arc(x, y - R * 0.05, R * 0.08, 0, 7); g.fill();
+      }
+    }
   }
 };
 
@@ -4589,7 +4766,7 @@ function plantParams(pot, W, H, night) {
   const d = PLANTS[pot.kind];
   const wilt = pot.dead ? 1 : clamp((d.wLo * 0.8 - pot.water) / (d.wLo * 0.8), 0, 1) * 0.8 + clamp((60 - pot.hp) / 60, 0, 1) * 0.5;
   // 背の高い植物でも画面からはみ出さない大きさにする
-  const tallest = { sunflower: 390, tomato: 300, rose: 290, basil: 240, gekka: 230, pine: 230, asagao: 300, cosmos: 310, lavender: 160, marigold: 130, pansy: 80 }[pot.kind] || 180;
+  const tallest = { sunflower: 390, tomato: 300, rose: 290, basil: 240, gekka: 230, pine: 230, asagao: 300, cosmos: 310, lavender: 160, marigold: 130, pansy: 80, momiji: 230, sakura: 240, kochou: 250 }[pot.kind] || 180;
   const s = Math.min(W / 400 * 1.25, H / 400, (P0.y0 - 18) / tallest);
   return { x: P0.cx, y: P0.y0, s, g: pot.g, droop: clamp(wilt, 0, 1), tr: plantTraits(pot), hp: pot.hp, dead: pot.dead, over: pot.over, pot, night,
     h: (i, k) => hash01(pot.seed, (i | 0) + 1000 * (k | 0), 77) };
@@ -4599,6 +4776,7 @@ function plantSprite(pot, W, H, res, night) {
   const q = v => Math.round(v);
   const key = ['plant', pot.kind, pot.seed, pot.rare, pot.soil, q(pot.g * 300), q(pot.hp / 5), q(pot.water / 5), q(pot.over / 5), pot.pruneN, pot.dead ? 1 : 0, night ? 1 : 0,
     PLANTS[pot.kind].morningBloom ? 'ao' + asagaoOpen() : '', // アサガオは時刻で花がひらく・しぼむ
+    (pot.kind === 'momiji' || pot.kind === 'sakura') ? 'mo' + sceneMonth() : '', // もみじ・桜は月で葉の色・花が変わる
     waitingChill(pot) ? 1 : 0, pot.weeds.map(w => q(w.s / 3) + ':' + w.k).join(','), (LIGHT.dx * 4).toFixed(0), (LIGHT.k * 5).toFixed(0), (LIGHT.warm * 4).toFixed(0), (WET * 3).toFixed(0),
     'yaw' + Math.round(CUR_YAW / (Math.PI / 30)), 'h' + Math.round((pot.holes || 0) / 3)].join('|');
   const img = layerCache(key + (guardOn(pot, 'mulch', Math.floor(SCENE_MS / HOUR_MS)) ? '|mulch' : ''), W, H, res, g => {
@@ -4649,7 +4827,7 @@ function findTopEdges(img, W, H, res) {
 // 風でしなる：高いところほど大きく、風上から風下へたおれ、突風でゆれ、葉先は細かくふるえる
 function windBend(pot, P0, top, t) {
   const Hp = Math.max(20, P0.y0 - top);
-  const stiff = pot.dead ? 0.35 : { pine: 0.3, radish: 0.55, strawberry: 0.55, tulip: 0.8 }[pot.kind] || 1;
+  const stiff = pot.dead ? 0.35 : { pine: 0.3, radish: 0.55, strawberry: 0.55, tulip: 0.8, momiji: 0.45, sakura: 0.4, kochou: 0.6 }[pot.kind] || 1;
   const sp = WIND.speed;
   const lean = WIND.x * clamp(sp / 14, 0, 1.3) * 0.16;
   const gustAmp = clamp(sp / 10, 0.04, 1.4) * 0.07;
@@ -4886,7 +5064,7 @@ function drawScene(g, W, H, opt) {
 // ============================================================================
 // game.html：セーブ・時計・天気の読み込み・画面・手入れ・お店・図鑑・設定・起動
 // ============================================================================
-const GAME_VERSION = 'v0.15.1';
+const GAME_VERSION = 'v0.16.0';
 const SAVE_KEY = 'otenki_save';
 const ID_KEY = 'otenki_id';
 
@@ -6187,37 +6365,66 @@ let shareState = { img: null, file: null, text: '' };
 
 function shareUrl() { return SERVER_BOOT.web || SERVER_BOOT.url || ''; } // アプリ版があればそちらを広める
 
-// 投稿ボーナス：1日1回（日本時間の日付で）コインがもらえる
-//   本当に投稿したかはゲームからはわからないので、X・Threads・LINE のボタンでSNSの画面に移り、
-//   SHARE_AWAY_MS 以上たってからゲームにもどってきたときだけ渡す（押してすぐもどったときはもらえない）。
-const SHARE_BONUS = 200;
+// 投稿ボーナス：SNS ごとに1日1回（日本時間の日付で）。その日の1つ目は🪙200、2つ目からは1つ🪙50（おてんきアクアリウムと同じ）
+//   本当に投稿したかはゲームからはわからないので、X・Threads はボタンで SNS の画面に移って SHARE_AWAY_MS 以上たってからもどってきたとき。
+//   TikTok・Instagram・YouTube（と共有の一覧から出した X・Threads）は、共有・SNS の画面からもどってきたあとに「投稿した SNS」を押してもらう。
+//   LINE はボーナスの対象外。
+const SHARE_SNS = [['x', 'X'], ['threads', 'Threads'], ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
+const SHARE_BONUS = 200;        // その日の1つ目の SNS
+const SHARE_BONUS_MORE = 50;    // 2つ目から
 const SHARE_AWAY_MS = 10000;
-let shareAway = null; // { hiddenAt }：SNSの画面に移ったとき
+let shareAway = null;   // { hiddenAt, sns }：SNS の画面に移ったとき
+let sharedDay = -1;     // 共有・SNS の画面からもどってきた日（「投稿した SNS」を押せる）
 function shareDay() { return Math.floor((nowH() + 9) / 24); }
-function shareBonusReady() { return S && S.shareDay !== shareDay(); }
-function shareBonusLine() {
-  return shareBonusReady()
-    ? `🎁 今日はじめての投稿で <b>🪙${SHARE_BONUS}</b> もらえます（1日1回）<br><span style="font-size:11px;">SNSで投稿してから、このゲームにもどってくるともらえます</span>`
-    : `✅ 今日の投稿ボーナスは受け取りました（また明日）`;
+function shareToday() {
+  const d = shareDay();
+  if (!S.shareLog || S.shareLog.day !== d) S.shareLog = { day: d, done: {} };
+  return S.shareLog.done;
 }
-function shareGo() { if (shareBonusReady()) shareAway = { hiddenAt: 0 }; }
+function shareCount() { return S ? Object.keys(shareToday()).length : 0; }
+function shareBonusReady() { return !!S && shareCount() === 0; }
+function shareNext() { return shareCount() ? SHARE_BONUS_MORE : SHARE_BONUS; }
+function shareBonusLine() {
+  const done = shareToday();
+  const chips = SHARE_SNS.map(([k, n]) => `<span style="display:inline-block; margin:2px 2px 0; padding:1px 7px; border-radius:99px; font-size:11px; background:${done[k] ? '#3f8f5a' : '#fff'}; color:${done[k] ? '#fff' : '#9a8a70'}; border:1px solid #e2d6c0;">${done[k] ? '✅' : ''}${n}</span>`).join('');
+  return `🎁 今日の1つ目の SNS で <b>🪙${SHARE_BONUS}</b>、2つ目からは1つ <b>🪙${SHARE_BONUS_MORE}</b><br><span style="font-size:11px;">（X・Threads・TikTok・Instagram・YouTube、それぞれ1日1回。LINE は対象外）</span><br>${chips}`;
+}
+function shareGo(sns) { shareAway = { hiddenAt: 0, sns: sns || null }; }
 document.addEventListener('visibilitychange', () => {
   if (!shareAway) return;
   if (document.visibilityState === 'hidden') { shareAway.hiddenAt = Date.now(); return; }
   if (!shareAway.hiddenAt) return;
-  const away = Date.now() - shareAway.hiddenAt;
+  const away = Date.now() - shareAway.hiddenAt, sns = shareAway.sns;
   shareAway = null;
-  if (away >= SHARE_AWAY_MS) giveShareBonus();
-  else if (shareBonusReady()) toast(`📣 投稿してからもどってくると 🪙${SHARE_BONUS} もらえます`);
+  if (away >= SHARE_AWAY_MS) {
+    sharedDay = shareDay();
+    if (sns) giveShareBonus(sns); else refreshShare();
+  } else toast('📣 SNS で投稿してからもどってくると、ボーナスがもらえます');
 });
-function giveShareBonus() {
-  if (!shareBonusReady()) return;
+function giveShareBonus(sns) {
+  if (!S) return;
+  const done = shareToday();
+  if (done[sns]) return;
+  const first = !Object.keys(done).length, amt = first ? SHARE_BONUS : SHARE_BONUS_MORE;
+  done[sns] = true;
   S.shareDay = shareDay();
-  S.coins += SHARE_BONUS;
+  S.coins += amt;
   save(); renderAll();
-  toast(`🎁 投稿ボーナス 🪙${SHARE_BONUS}！`);
-  const el = document.getElementById('share-bonus');
-  if (el) el.innerHTML = shareBonusLine();
+  const name = (SHARE_SNS.find(x => x[0] === sns) || [, sns])[1];
+  toast(`🎁 ${name} の投稿ボーナス 🪙${amt}！`);
+  refreshShare();
+}
+function sharePanelHtml() {
+  const done = shareToday(), can = sharedDay === shareDay();
+  return `<div id="share-panel" style="margin-top:8px; padding:8px; border-radius:10px; background:#fff7e0; border:1px solid #f0d9a0;">
+    <div style="font-size:12.5px; font-weight:800; text-align:center; margin-bottom:6px; color:#7a5a1a;">${can ? '🎁 投稿した SNS を押してください' : '🎁 SNS に投稿してもどってきたら、ここで投稿した SNS を押してください'}</div>
+    <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">${SHARE_SNS.map(([k, n]) => `<button style="height:46px; padding:0 2px; font-size:11px; border-radius:8px; color:#fff; background:${done[k] ? '#3f8f5a' : '#b7791f'}; ${!done[k] && !can ? 'opacity:0.45;' : ''}" ${done[k] || !can ? 'disabled' : ''} onclick="giveShareBonus('${k}')">${done[k] ? '✅' : ''}${n}<br><small>${done[k] ? 'もらった' : '🪙' + shareNext()}</small></button>`).join('')}</div>
+    <div class="note" style="margin-top:4px;">それぞれ1日1回。本当に投稿したときだけ押してね。</div>
+  </div>`;
+}
+function refreshShare() {
+  const p = document.getElementById('share-panel'); if (p) p.outerHTML = sharePanelHtml();
+  const b = document.getElementById('share-bonus'); if (b) b.innerHTML = shareBonusLine();
 }
 function shareInfo(type) {
   const H = nowH();
@@ -6294,7 +6501,7 @@ function openShare(type) {
   const xHref = SHARE_HTTPS + 'twitter.com/intent/tweet?text=' + enc(text);
   const thHref = SHARE_HTTPS + 'www.threads.net/intent/post?text=' + enc(text);
   const lineHref = SHARE_HTTPS + 'line.me/R/share?text=' + enc(text);
-  const link = (href, label, bg) => `<a href="${href}" target="_blank" rel="noopener" onclick="shareGo()" style="display:flex; align-items:center; justify-content:center; height:44px; border-radius:10px; text-decoration:none; color:#fff; font-weight:900; font-size:13.5px; background:${bg};">${label}</a>`;
+  const link = (href, label, bg, sns) => `<a href="${href}" target="_blank" rel="noopener" onclick="${sns ? `shareGo('${sns}')` : ''}" style="display:flex; align-items:center; justify-content:center; height:44px; border-radius:10px; text-decoration:none; color:#fff; font-weight:900; font-size:13.5px; background:${bg};">${label}</a>`;
   openModal(`<h2>📣 SNSに投稿</h2>
     <img src="${shareState.img}" alt="投稿の画像" style="display:block; width:min(70vw, 280px); margin:0 auto; border-radius:10px; border:2px solid #e2d6c0; -webkit-touch-callout:default;">
     <div class="note" style="text-align:center;">📱 画像を長押しすると保存できます</div>
@@ -6303,12 +6510,13 @@ function openShare(type) {
     <textarea readonly style="width:100%; height:96px; margin-top:8px; font-size:12px; border-radius:8px; border:1px solid #e2d6c0; padding:6px; font-family:inherit;">${esc(text)}</textarea>
     <div class="note">下のボタンは文とURLだけの投稿です（画像はつきません）</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-      ${link(xHref, 'X（旧Twitter）', '#000')}
-      ${link(thHref, '@ Threads', '#1f2937')}
-      ${link(lineHref, '💬 LINEで送る', '#06c755')}
+      ${link(xHref, 'X（旧Twitter）', '#000', 'x')}
+      ${link(thHref, '@ Threads', '#1f2937', 'threads')}
+      ${link(lineHref, '💬 LINEで送る', '#06c755', '')}
       <button style="height:44px; background:#475569;" onclick="copyText(shareState.text)">📋 文をコピー</button>
     </div>
     <div id="share-msg" class="note" style="color:#b7791f; font-weight:800;"></div>
+    ${sharePanelHtml()}
     <button class="close" onclick="closeModal()">閉じる</button>`);
 }
 // 画像のファイル。押してから作ると iPhone では共有が止められるので、画面を開いたときに作っておく
@@ -6327,7 +6535,7 @@ function shareNative() {
   let p;
   try { p = navigator.share(data); } catch (e) { p = Promise.reject(e); }
   const msg = s => { const el = document.getElementById('share-msg'); if (el) el.innerHTML = s; };
-  p.then(() => { msg('📤 共有しました！'); giveShareBonus(); }).catch(err => {
+  p.then(() => { msg('📤 共有しました！投稿した SNS を下で押してください'); sharedDay = shareDay(); refreshShare(); }).catch(err => {
     if (err && err.name === 'AbortError') return;
     copyText(shareState.text);
     msg('画像つきの共有が使えませんでした。文をコピーしたので、画像を長押しで保存して、SNSで画像をつけて貼り付けてください。');
