@@ -121,6 +121,8 @@
   #loading .ld-sprout { font-size: 54px; animation: ld-sway 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes ld-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
   #loading .ld-msg { margin-top: 10px; font-size: 13px; font-weight: 800; color: var(--sub); }
+  #loading .go-web { display: block; margin: 26px auto 0; width: 240px; padding: 16px 0; border-radius: 16px; background: linear-gradient(180deg, #4fa86b, #357a4c); color: #fff; font-size: 19px; font-weight: 900; text-decoration: none; box-shadow: 0 4px 14px rgba(63,143,90,0.3); }
+  #loading .go-stay { margin-top: 26px; font-size: 12px; color: var(--sub); text-decoration: underline; cursor: pointer; opacity: 0.8; }
   #loading .ld-bar { width: 180px; height: 6px; margin: 12px auto 0; border-radius: 99px; background: rgba(255,255,255,0.7); overflow: hidden; }
   #loading .ld-bar i { display: block; width: 40%; height: 100%; border-radius: 99px; background: var(--green); animation: ld-run 1.2s ease-in-out infinite; }
   @keyframes ld-run { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
@@ -5064,7 +5066,7 @@ function drawScene(g, W, H, opt) {
 // ============================================================================
 // game.html：セーブ・時計・天気の読み込み・画面・手入れ・お店・図鑑・設定・起動
 // ============================================================================
-const GAME_VERSION = 'v0.16.1';
+const GAME_VERSION = 'v0.16.2';
 const SAVE_KEY = 'otenki_save';
 const ID_KEY = 'otenki_id';
 
@@ -5247,19 +5249,51 @@ async function bootGame() {
   }
   S = loadLocal();
   const hadLocal = !!S;
+  let cloudAt = -1;
   try {
     document.getElementById('ld-msg').textContent = '☁️ セーブを読み込んでいます…';
     const c = await srv('cloudLoad', myId());
+    cloudAt = 0;
     if (c && c.json) {
       const cs = JSON.parse(c.json);
+      cloudAt = cs.savedAt || 0;
       if (!hadLocal || (cs.savedAt || 0) > (S.savedAt || 0)) S = cs;
     }
   } catch (e) {}
   cloudReady = true;
+  if (isGasPage() && !sessionStorage.getItem('otenki_stay')) {
+    // この端末のデータのほうが新しければ、先にクラウドに入れてから（アプリ版は引継ぎIDでクラウドから読む）
+    if (S && cloudAt >= 0 && (S.savedAt || 0) > cloudAt) { try { await srv('cloudSave', myId(), JSON.stringify(S)); } catch (e) {} }
+    showGoWeb();
+    return;
+  }
+  continueBoot();
+}
+async function continueBoot() {
   if (!S) { showStart(); return; }
   fixSave(S);
   saveLocalOnly();
   await startPlaying(true);
+}
+// GAS 版（script.google.com）は、Google の決まりで上に「このアプリケーションは Google Apps Script のユーザーによって…」の帯が出る。
+//   GAS のページは、タップなしではほかのページへ移れない（allow-top-navigation-by-user-activation）ので、
+//   はじめの画面の「▶ はじめる」を1回おしてもらって、帯のないアプリ版（GitHub Pages）を引継ぎIDつきで開く
+function isGasPage() { return !SERVER_BOOT.api && !!SERVER_BOOT.web && !SERVER_BOOT.preview; }
+const LD_INNER = () => '<div class="ld-sprout">🌱</div><div class="logo">おてんきプランター</div><div class="ld-msg" id="ld-msg">読み込み中…</div><div class="ld-bar"><i></i></div>';
+function showGoWeb() {
+  const url = SERVER_BOOT.web + (S ? '?id=' + encodeURIComponent(myId()) : '');
+  const el = document.getElementById('loading');
+  clearTimeout(ldTimer);
+  el.classList.remove('hide'); el.style.display = 'flex';
+  el.querySelector('.ld-inner').innerHTML = `<div class="ld-sprout">🌱</div><div class="logo">おてんきプランター</div>
+    <a class="go-web" href="${url}" target="_top">▶ ${S ? 'つづきから はじめる' : 'はじめる'}</a>
+    <div class="ld-msg">${S ? '今のプランターのまま、続きから遊べます' : '無料・登録なしで遊べます'}</div>
+    <div class="go-stay" onclick="stayHere()">このページのまま遊ぶ</div>`;
+}
+function stayHere() {
+  try { sessionStorage.setItem('otenki_stay', '1'); } catch (e) {}
+  document.querySelector('#loading .ld-inner').innerHTML = LD_INNER();
+  continueBoot();
 }
 // 読み込み中の画面（セーブと天気が届くまで。届く前の仮の景色が見えないように）
 let ldTimer = null;
@@ -6382,6 +6416,11 @@ function shareToday() {
   return S.shareLog.done;
 }
 function shareCount() { return S ? Object.keys(shareToday()).length : 0; }
+// 「投稿券」：共有・保存して SNS からもどってくると1枚（何回もどっても1枚まで）。「投稿した SNS」を1つ押すと使う。
+//   1回の投稿で、ボーナスをもらえる SNS は1つだけ（全部押せてしまわないように）。今日のぶんは S.shareLog に残る
+function shareTicket() { if (!S) return 0; shareToday(); return S.shareLog.ticket || 0; }
+function setShareTicket() { if (!S) return; shareToday(); S.shareLog.ticket = 1; save(); refreshShare(); }
+
 function shareBonusReady() { return !!S && shareCount() === 0; }
 function shareNext() { return shareCount() ? SHARE_BONUS_MORE : SHARE_BONUS; }
 function shareBonusLine() {
@@ -6398,13 +6437,14 @@ document.addEventListener('visibilitychange', () => {
   shareAway = null;
   if (away >= SHARE_AWAY_MS) {
     sharedDay = shareDay();
-    if (sns) giveShareBonus(sns); else refreshShare();
+    if (sns) giveShareBonus(sns, true); else setShareTicket();   // X・Threads のボタン：その SNS のぶん。保存・共有：投稿券1枚
   } else toast('📣 SNS で投稿してからもどってくると、ボーナスがもらえます');
 });
-function giveShareBonus(sns) {
+function giveShareBonus(sns, direct) {
   if (!S) return;
   const done = shareToday();
   if (done[sns]) return;
+  if (!direct) { if (!shareTicket()) return; S.shareLog.ticket = 0; }   // 投稿券を使う
   const first = !Object.keys(done).length, amt = first ? SHARE_BONUS : SHARE_BONUS_MORE;
   done[sns] = true;
   S.shareDay = shareDay();
@@ -6415,11 +6455,11 @@ function giveShareBonus(sns) {
   refreshShare();
 }
 function sharePanelHtml() {
-  const done = shareToday(), can = sharedDay === shareDay();
+  const done = shareToday(), can = shareTicket() > 0;
   return `<div id="share-panel" style="margin-top:8px; padding:8px; border-radius:10px; background:#fff7e0; border:1px solid #f0d9a0;">
-    <div style="font-size:12.5px; font-weight:800; text-align:center; margin-bottom:6px; color:#7a5a1a;">${can ? '🎁 投稿した SNS を押してください' : '🎁 SNS に投稿してもどってきたら、ここで投稿した SNS を押してください'}</div>
+    <div style="font-size:12.5px; font-weight:800; text-align:center; margin-bottom:6px; color:#7a5a1a;">${can ? '🎁 投稿した SNS を<b>1つ</b>押してください' : shareCount() ? '🎁 ほかの SNS にも投稿したら、もう一度「共有」か「保存」をして、もどってきてから押してね' : '🎁 SNS に投稿してもどってきたら、ここで投稿した SNS を1つ押してください'}</div>
     <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">${SHARE_SNS.map(([k, n]) => `<button style="height:46px; padding:0 2px; font-size:11px; border-radius:8px; color:#fff; background:${done[k] ? '#3f8f5a' : '#b7791f'}; ${!done[k] && !can ? 'opacity:0.45;' : ''}" ${done[k] || !can ? 'disabled' : ''} onclick="giveShareBonus('${k}')">${done[k] ? '✅' : ''}${n}<br><small>${done[k] ? 'もらった' : '🪙' + shareNext()}</small></button>`).join('')}</div>
-    <div class="note" style="margin-top:4px;">それぞれ1日1回。本当に投稿したときだけ押してね。</div>
+    <div class="note" style="margin-top:4px;">それぞれ1日1回。1回の投稿で押せるのは1つだけ。本当に投稿したときだけ押してね。</div>
   </div>`;
 }
 function refreshShare() {
@@ -6535,7 +6575,7 @@ function shareNative() {
   let p;
   try { p = navigator.share(data); } catch (e) { p = Promise.reject(e); }
   const msg = s => { const el = document.getElementById('share-msg'); if (el) el.innerHTML = s; };
-  p.then(() => { msg('📤 共有しました！投稿した SNS を下で押してください'); sharedDay = shareDay(); refreshShare(); }).catch(err => {
+  p.then(() => { msg('📤 共有しました！投稿した SNS を下で1つ押してください'); sharedDay = shareDay(); setShareTicket(); }).catch(err => {
     if (err && err.name === 'AbortError') return;
     copyText(shareState.text);
     msg('画像つきの共有が使えませんでした。文をコピーしたので、画像を長押しで保存して、SNSで画像をつけて貼り付けてください。');
