@@ -5066,7 +5066,7 @@ function drawScene(g, W, H, opt) {
 // ============================================================================
 // game.html：セーブ・時計・天気の読み込み・画面・手入れ・お店・図鑑・設定・起動
 // ============================================================================
-const GAME_VERSION = 'v0.16.2';
+const GAME_VERSION = 'v0.16.3';
 const SAVE_KEY = 'otenki_save';
 const ID_KEY = 'otenki_id';
 
@@ -6416,6 +6416,21 @@ function shareToday() {
   return S.shareLog.done;
 }
 function shareCount() { return S ? Object.keys(shareToday()).length : 0; }
+// 投稿の文をコピーしておく（押したその場で。あとからだと、スマホではコピーできないことがある）
+//   TikTok・Instagram・Threads・YouTube などは、動画や画像といっしょに渡した文を使わない（X だけは使う）。
+//   なので投稿の画面で、文を入れるところを長押しして「貼り付け」してもらう
+function shareCopy(s) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = s; ta.readOnly = true;
+    ta.style.cssText = 'position:fixed; left:-9999px; top:0; opacity:0;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length);
+    document.execCommand('copy'); ta.remove();
+  } catch (e) {}
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).catch(() => {}); } catch (e) {}
+}
+const SHARE_PASTE_NOTE = '📋 押すと、投稿の文も自動でコピーされます。<br>TikTok・Instagram・Threads・YouTube は文が自動で入らないので、投稿の画面で<b>文を入れるところを長押しして「貼り付け」</b>してください。';
+
 // 「投稿券」：共有・保存して SNS からもどってくると1枚（何回もどっても1枚まで）。「投稿した SNS」を1つ押すと使う。
 //   1回の投稿で、ボーナスをもらえる SNS は1つだけ（全部押せてしまわないように）。今日のぶんは S.shareLog に残る
 function shareTicket() { if (!S) return 0; shareToday(); return S.shareLog.ticket || 0; }
@@ -6546,7 +6561,8 @@ function openShare(type) {
     <img src="${shareState.img}" alt="投稿の画像" style="display:block; width:min(70vw, 280px); margin:0 auto; border-radius:10px; border:2px solid #e2d6c0; -webkit-touch-callout:default;">
     <div class="note" style="text-align:center;">📱 画像を長押しすると保存できます</div>
     <div id="share-bonus" style="margin:6px 0; padding:8px 10px; border-radius:10px; background:#fff7e0; border:1px solid #f0d9a0; font-size:13px; text-align:center; color:#7a5a1a;">${shareBonusLine()}</div>
-    ${navigator.share ? `<button class="big" style="background:linear-gradient(180deg,#e11d48,#9f1239); height:58px;" onclick="shareNative()">📤 画像つきで投稿する<br><span style="font-size:11px; font-weight:normal;">出てきた一覧から X・LINE などを選ぶ</span></button>` : ''}
+    ${navigator.share ? `<button class="big" style="background:linear-gradient(180deg,#e11d48,#9f1239); height:58px;" onclick="shareNative()">📤 画像つきで投稿する<br><span style="font-size:11px; font-weight:normal;">出てきた一覧から X・LINE などを選ぶ</span></button>
+    <div class="note" style="color:#b7791f; font-weight:800; margin-top:4px;">${SHARE_PASTE_NOTE}</div>` : ''}
     <textarea readonly style="width:100%; height:96px; margin-top:8px; font-size:12px; border-radius:8px; border:1px solid #e2d6c0; padding:6px; font-family:inherit;">${esc(text)}</textarea>
     <div class="note">下のボタンは文とURLだけの投稿です（画像はつきません）</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -6569,13 +6585,14 @@ function prepareShareFile() {
   } catch (e) {}
 }
 function shareNative() {
+  shareCopy(shareState.text);   // 文が入らない SNS のために、先にコピーしておく
   const data = { text: shareState.text };
   const f = shareState.file;
   if (f && navigator.canShare && navigator.canShare({ files: [f] })) data.files = [f];
   let p;
   try { p = navigator.share(data); } catch (e) { p = Promise.reject(e); }
   const msg = s => { const el = document.getElementById('share-msg'); if (el) el.innerHTML = s; };
-  p.then(() => { msg('📤 共有しました！投稿した SNS を下で1つ押してください'); sharedDay = shareDay(); setShareTicket(); }).catch(err => {
+  p.then(() => { msg('📤 共有しました！文はコピーしてあります（投稿の画面で長押し→貼り付け）。投稿した SNS を下で1つ押してください'); sharedDay = shareDay(); setShareTicket(); }).catch(err => {
     if (err && err.name === 'AbortError') return;
     copyText(shareState.text);
     msg('画像つきの共有が使えませんでした。文をコピーしたので、画像を長押しで保存して、SNSで画像をつけて貼り付けてください。');
